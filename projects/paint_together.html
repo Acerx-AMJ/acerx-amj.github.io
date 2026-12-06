@@ -30,7 +30,7 @@
          <div class="side-sprite-r"><div style="margin-top:70px;width:64px;height:64px;background-color:red;border-radius:100%;"></div></div>
          <div class="side-sprite-l"><div style="margin-top:-50px;width:50px;height:50px;background-color:red;border-radius:100%;"></div></div>
 
-         <p>Local demo. Draw with left click, change brush size with scroll wheel, change color with arrow keys, F - fullscreen</p>
+         <p>Local demo. Draw with left click, change brush size with scroll wheel, F - fullscreen</p>
          <canvas id="canvas"></canvas>
          <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -44,8 +44,9 @@
 
                const minRadius = 0.5;
                const maxRadius = 50;
-               const colors = ['#f00', '#fa0', '#ff0', '#0f0', '#0a0', '#0ff', '#00f', '#a0f', '#f0f', '#a50', '#000', '#aaa', '#fff']
+               const colors = ['#a00', '#f00', '#f55', '#a50', '#fa0', '#fd5', '#ff0', '#ffa', '#af0', '#0f0', '#0a0', '#0f5', '#0ff', '#adf', '#0af', '#00f', '#a0f', '#f0f', '#000', '#555', '#aaa', '#ddd', '#fff'];
 
+               const elsize = defaultWidth / colors.length;
                const targetWidth = defaultWidth * 4;
                const targetHeight = defaultHeight * 4;
                const target = new OffscreenCanvas(targetWidth, targetHeight);
@@ -63,6 +64,11 @@
 
                c.addEventListener('click', () => {
                   if (!focused) focused = true;
+
+                  if (focused && mousepos.y <= elsize) {
+                     colorIndex = Math.floor(mousepos.x / elsize);
+                     color = colors[colorIndex];
+                  }
                });
 
                c.addEventListener('mousedown', (e) => {
@@ -97,16 +103,6 @@
                });
 
                window.addEventListener('keyup', (e) => {
-                  if (focused && e.code === 'ArrowLeft') {
-                     colorIndex = (colorIndex === 0 ? colors.length - 1 : colorIndex - 1);
-                     color = colors[colorIndex];
-                  }
-
-                  if (focused && e.code === 'ArrowRight') {
-                     colorIndex = (colorIndex + 1) % colors.length;
-                     color = colors[colorIndex];
-                  }
-                  
                   if (e.code === 'Escape') {
                      focused = !focused;
                      playSound(clickSound);
@@ -149,6 +145,11 @@
                   queue.length = 0;
 
                   ctx.drawImage(target, 0, 0, target.width, target.height, 0, 0, defaultWidth, defaultHeight);
+
+                  for (let i = 0; i < colors.length; ++i) {
+                     ctx.fillStyle = colors[i];
+                     ctx.fillRect(elsize * i, 0, elsize, elsize);
+                  }
 
                   ctx.beginPath();
                   ctx.arc(mousepos.x, mousepos.y, radius, 0, 2 * Math.PI, false);
